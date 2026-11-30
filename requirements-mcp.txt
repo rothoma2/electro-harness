@@ -1,0 +1,2 @@
+# Existing community MCP server; this project intentionally does not implement MCP.
+mcp-kicad-sch-api
