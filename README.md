@@ -16,11 +16,11 @@ This project does not implement an MCP server. It reuses the established [`circu
 ## Setup
 
 ```bash
-cd kicad-codex-agent
+cd electro-harness
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -e '.[dev]'
-python -m pip install mcp-kicad-sch-api
+python -m pip install -r requirements-mcp.txt
 ```
 
 The existing server is started over stdio with:
@@ -29,17 +29,40 @@ The existing server is started over stdio with:
 python -m mcp_kicad_sch_api
 ```
 
-An MCP client can configure it as:
+Codex can register the server directly as a local stdio MCP server:
 
-```json
-{
-  "mcpServers": {
-    "kicad-sch-api": {
-      "command": "/absolute/path/to/kicad-codex-agent/.venv/bin/mcp-kicad-sch-api"
-    }
-  }
-}
+```bash
+codex mcp add kicad-sch-api -- \
+  "$PWD/.venv/bin/python" -m mcp_kicad_sch_api
+codex mcp list
 ```
+
+The registration is stored in the user's Codex configuration and is available
+to Codex CLI and its IDE integration. This repository does not currently
+contain a `.mcp.json` file or a custom agent runner.
+
+## Running with Codex
+
+Start Codex from the repository after registering the server:
+
+```bash
+codex -C "$PWD"
+```
+
+Then give Codex a request such as:
+
+```text
+Read agent.md and examples/led_resistor.json. Use the configured
+kicad-sch-api MCP server to create a native KiCad schematic from that
+specification. Validate the design first, use real library symbols, save the
+schematic in this repository, inspect it afterward, and report the output path
+and assumptions.
+```
+
+The intended workflow is for Codex to use `agent.md` as its design contract,
+use `src/kicad_agent/model.py` for local preflight validation, and use the MCP
+server for native KiCad file operations. After generation, open the schematic
+in KiCad and run ERC manually.
 
 ## Example spec
 
